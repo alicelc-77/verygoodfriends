@@ -1,4 +1,4 @@
-// GET  /api/message                    -> latest public messages  [{n,t}]
+// GET  /api/message                    -> latest public messages  [{n,t,ts}]  (ts = send time, ms)
 // POST /api/message {n,t}              -> store (always live) + email you, flagged ones are marked
 // GET  /api/message?del=ID&sig=S       -> delete a message          (link from the email)
 // GET  /api/message?admin=ADMIN_KEY    -> private list of recent messages with delete links
@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
         return page(res, '<h2>messages</h2><table cellpadding="6">' + (pub || []).map(row).join('') + '</table>');
       }
       const all = (await redis(['LRANGE', LIST, 0, 29])) || [];
-      const out = all.map((s) => { try { const m = JSON.parse(s); return { n: m.n, t: m.t }; } catch (e) { return null; } }).filter(Boolean);
+      const out = all.map((s) => { try { const m = JSON.parse(s); return { n: m.n, t: m.t, ts: m.ts }; } catch (e) { return null; } }).filter(Boolean);
       res.setHeader('Cache-Control', 'public, s-maxage=5, stale-while-revalidate=30');
       return res.status(200).json(out);
     }
