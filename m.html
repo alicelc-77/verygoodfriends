@@ -1198,6 +1198,10 @@ html,body{background:#0a0d18;margin:0}
 /* the glass selector sits behind the icon and its badge, not over them */
 #pmn .pi .br{z-index:0}
 #pmn .pi .ic{z-index:1}
+
+/* chat date line (today / yesterday / 8 dec) */
+#bbm .bmd{display:flex;align-items:center;gap:.6em;margin:.7em 0 .35em;font-size:.82em;color:#6a7a88;white-space:nowrap}
+#bbm .bmd::before,#bbm .bmd::after{content:'';flex:1;border-top:1px solid currentColor;opacity:.4}
 </style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script></head><body class="clean"><div id="rot" role="alert"><img src="img/74e5361f06.webp" alt="flip the phone - this website only works in landscape"></div><script>/* portrait phones: cover the page with a "turn your phone" notice, sized to what the phone actually shows (the layout viewport can be wider than the screen) */
 (function(){const r=document.getElementById('rot');function fit(){const v=window.visualViewport;if(!v)return;const s=v.scale||1;r.style.setProperty('--u',(1/s).toFixed(4));r.style.left=v.offsetLeft+'px';r.style.top=v.offsetTop+'px';r.style.width=v.width+'px';r.style.height=v.height+'px'}
 fit();['resize','orientationchange'].forEach(e=>addEventListener(e,fit));if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}})();</script>
@@ -1528,8 +1532,9 @@ bagCount();
   el.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();e.preventDefault();moved=false}},true)})}
 const SEED=lines.slice();let realN=0;
 function showNow(s){const k=lines.indexOf(s);li=k<0?(lines.push(s)-1):k;const b=$('#bubble');b.textContent=s;holdUntil=Date.now()+7000;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
-function postMsg(n,t){const s=n+': '+t;showNow(s);fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n,t})}).catch(()=>{})}
-fetch('/api/message').then(r=>r.ok?r.json():[]).then(a=>{if(!Array.isArray(a)||!a.length)return;const real=a.filter(m=>m&&m.n&&m.t).map(m=>m.n+': '+m.t);if(real.length>=5){lines.length=0;real.forEach(x=>lines.push(x))}else real.forEach(x=>{if(!lines.includes(x))lines.push(x)});li=0}).catch(()=>{});
+window.VGFTS=window.VGFTS||{}; /* real send time per message line (ms), from the server or from sending */
+function postMsg(n,t){const s=n+': '+t;VGFTS[s]=Date.now();showNow(s);fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n,t})}).catch(()=>{})}
+fetch('/api/message').then(r=>r.ok?r.json():[]).then(a=>{if(!Array.isArray(a)||!a.length)return;a.forEach(m=>{if(m&&m.n&&m.t&&m.ts)VGFTS[m.n+': '+m.t]=m.ts});const real=a.filter(m=>m&&m.n&&m.t).map(m=>m.n+': '+m.t);if(real.length>=5){lines.length=0;real.forEach(x=>lines.push(x))}else real.forEach(x=>{if(!lines.includes(x))lines.push(x)});li=0}).catch(()=>{});
 
 /* product tiles: a scrolling list; thumbnails are cut from the panel art, the selected one shows at full opacity */
 function panelShape(t){const R=24,H=730,W=286,f=4,A=54,I=46,ra=16,tb=t?[{x0:0,x1:124,h:I,r:12},{x0:124,x1:286,h:A,r:ra,a:1}]:[{x0:0,x1:150,h:A,r:ra,a:1},{x0:150,x1:286,h:I,r:12}];
@@ -2370,9 +2375,16 @@ const tfmt=d=>{let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0')
 const bmTimes={};
 function bmTime(s){if(bmTimes[s])return bmTimes[s];const h=hsh(s);return tfmt(new Date(2000,0,1,(h%9)+9,(h>>4)%60))}
 function bmFrom(){const f=$('#bmFI');if(f&&document.activeElement!==f)f.value=bmNick()||''}
-function bmRender(){const all=(typeof lines!=='undefined'?lines:[]),ms=all.slice(-60);bmL.innerHTML='';
- ms.forEach(s=>{const k=s.indexOf(': '),n=k<0?'':s.slice(0,k),t=k<0?s:s.slice(k+2);
-  const d=document.createElement('div');d.className='bmm';const b=document.createElement('b');b.style.color=NCOL[hsh(n)%NCOL.length];b.textContent=n?n+' ('+bmTime(s)+'): ':'';d.appendChild(b);d.appendChild(document.createTextNode(t));bmL.appendChild(d)});
+/* chat screen: real send times (visitor's own clock), oldest at the top, newest at the bottom,
+   and a date line like in a normal chat when the day changes: today / yesterday / 8 dec (8 dec 2025 for another year) */
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function bmDay(ts){const d=new Date(ts),n=new Date(),k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),df=Math.round((k(n)-k(d))/864e5);
+ if(df===0)return 'today';if(df===1)return 'yesterday';return d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==n.getFullYear()?' '+d.getFullYear():'')}
+function bmRender(){const TS=window.VGFTS||{},all=(typeof lines!=='undefined'?lines:[]);bmL.innerHTML='';
+ const it=all.map((s,i)=>({s,i,ts:TS[s]||0}));it.sort((a,b)=>(a.ts&&b.ts)?a.ts-b.ts:(a.ts?1:b.ts?-1:a.i-b.i));
+ let day='';it.slice(-60).forEach(({s,ts})=>{const k=s.indexOf(': '),n=k<0?'':s.slice(0,k),t=k<0?s:s.slice(k+2);
+  if(ts){const dl=bmDay(ts);if(dl!==day){day=dl;const sp=document.createElement('div');sp.className='bmd';sp.textContent=dl;bmL.appendChild(sp)}}
+  const d=document.createElement('div');d.className='bmm';const b=document.createElement('b');b.style.color=NCOL[hsh(n)%NCOL.length];b.textContent=n?n+(ts?' ('+tfmt(new Date(ts))+')':'')+': ':'';d.appendChild(b);d.appendChild(document.createTextNode(t));bmL.appendChild(d)});
  bmL.scrollTop=bmL.scrollHeight;bmFrom()}
 function bmMod(){$('#bmCn').textContent=cpl(bmI.value)+'/'+BMX}
 function bmSend(){const t=tclean(bmI.value,BMX);if(!t)return;if(!bmNick()){bmAsk();return}
