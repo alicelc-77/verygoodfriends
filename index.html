@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Anton&display=swap" media="print" onload="this.media='all'">
+<html lang="en"><head><meta charset="utf-8"><link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>very good friends</title><meta name="description" content="check my unpretentious t-shirts"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="512x512" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="very good friends"><meta property="og:title" content="very good friends"><meta property="og:description" content="check my unpretentious t-shirts"><meta property="og:image" content="https://verygoodfriends.xyz/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="very good friends"><meta name="twitter:image" content="https://verygoodfriends.xyz/og.jpg">
 <style>
@@ -60,6 +60,9 @@ button:focus-visible{outline:3px solid #ff9fd0;outline-offset:3px}
 .tile.on{outline:3px solid #ff9fd0;outline-offset:-1px;background:rgba(36,46,80,.18)}
 .tile.on img{opacity:1}
 #plist{position:absolute;left:0;top:30px;width:282px;height:690px;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:118px 118px;gap:5px 7px;align-content:start;padding:4px 0 14px 12px;box-sizing:border-box;scrollbar-width:none}
+#plist>.tile{order:99}
+/* shop order (visual only; product numbers stay the same everywhere else): very good friends, dame collageno, backgammon outlines, fortune cookie, racing, jtm, llorando en la limo, attention deficit, asthmatic, panic attack, backgammon full */
+#plist>.tile:nth-child(1){order:1}#plist>.tile:nth-child(7){order:2}#plist>.tile:nth-child(6){order:3}#plist>.tile:nth-child(4){order:4}#plist>.tile:nth-child(5){order:5}#plist>.tile:nth-child(13){order:6}#plist>.tile:nth-child(11){order:7}#plist>.tile:nth-child(12){order:8}#plist>.tile:nth-child(3){order:9}#plist>.tile:nth-child(8){order:10}#plist>.tile:nth-child(2){order:11}
 #plist::-webkit-scrollbar{display:none}
 #sbt{position:absolute;left:263px;top:32px;width:15px;height:684px;border-radius:8px;background:rgba(20,70,190,.22);box-shadow:inset 0 1px 3px rgba(0,30,120,.45),0 1px 0 rgba(255,255,255,.5)}
 #sbar{position:absolute;left:264px;top:33px;width:13px;border-radius:7px;background:linear-gradient(90deg,#fff 0%,#cfe7ff 55%,#a8d1fa 100%);border:1px solid rgba(60,110,185,.8);box-sizing:border-box;box-shadow:inset 0 0 3px #fff,0 1px 3px rgba(0,30,120,.35);cursor:grab;touch-action:none}
@@ -206,7 +209,7 @@ body.clean #uib{display:none}
 /* ---- order sheet + "say it" folder / terminal ---- */
 #bubble.pop{animation:bpop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes bpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 #fold{left:205px;top:586px;width:195px;padding:0;line-height:1;text-align:center;cursor:pointer;z-index:2}#fold img{width:92px;display:block;margin:0 auto;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
-.dl{display:block;margin-top:18px;font:400 25px/1 "Segoe UI","Open Sans","Noto Sans",Tahoma,sans-serif;color:#fff;text-shadow:.75px 1.9px 0 #000}
+.dl{display:block;margin-top:18px;font:400 25px/1 "Segoe UI",system-ui,-apple-system,"Noto Sans",Tahoma,sans-serif;color:#fff;text-shadow:.75px 1.9px 0 #000}
 #fold.sel img.fi{filter:brightness(.78) sepia(1) hue-rotate(185deg) saturate(3.2)}#fold.sel{background:rgba(49,106,197,.18);outline:1px dotted rgba(255,255,255,.8);outline-offset:-2px}
 #ord{display:none;left:1212px;top:107px;width:326px;height:730px;box-sizing:border-box;padding:20px 22px 18px;z-index:7;border-radius:24px;border:1px solid rgba(255,255,255,.6);background:linear-gradient(180deg,rgba(235,247,255,.5) 0%,rgba(110,170,255,.38) 40%,rgba(40,100,225,.5) 100%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:19px/1.15 Volter,monospace;overflow:hidden}
 #ord.open{display:block}
@@ -232,7 +235,7 @@ body.clean #uib{display:none}
 #stage.night #ordcol button.on,#stage.night #ordsz button.on{outline-color:#ff4a14}
 #stage.night #ordsz button.on{background:#fff;color:#000}#stage.night #ords{color:#000}
 /* ---- My Computer window + Builder Mode ---- */
-.win{display:none;position:absolute;z-index:9;left:494px;top:262px;width:740px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));font:15px/1.2 Tahoma,"Segoe UI","Noto Sans","Open Sans",Verdana,sans-serif;color:#000}.win.open{display:block}
+.win{display:none;position:absolute;z-index:9;left:494px;top:262px;width:740px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));font:15px/1.2 Tahoma,"Segoe UI",system-ui,-apple-system,"Noto Sans",Verdana,sans-serif;color:#000}.win.open{display:block}
 #bagb{left:124px;top:340px;width:170px;padding:0;text-align:center;line-height:1;cursor:pointer;z-index:2}#bagb img{width:96px;display:block;margin:0 auto;pointer-events:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.28))}
 #bagl{margin-top:18px}
 #bl.cards{--cw:268px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px;padding:10px 12px}
@@ -408,7 +411,7 @@ body.clean #uib{display:none}
 #tbody{position:absolute;left:13px;top:92px;right:14px;bottom:56px;overflow:hidden;font:600 17px/32px "DejaVu Sans Mono","Ubuntu Mono",Consolas,Menlo,monospace;color:#000;white-space:pre}
 #tbody .tl{height:32px;display:flex;align-items:center}#tbody .tp{margin-right:9px}#tbody .tn{color:#2b8ad6;font-weight:700;margin-right:9px}
 #tbody input{flex:1;min-width:0;background:none;border:0;outline:none;color:#000;font:inherit;caret-color:#000;padding:0}
-#tmod{position:absolute;right:11px;top:51px;font:700 15px/22px "Segoe UI","Noto Sans","Open Sans",Tahoma,Verdana,sans-serif;color:#000;white-space:nowrap}#tpc{color:#b80000}
+#tmod{position:absolute;right:11px;top:51px;font:700 15px/22px "Segoe UI","Noto Sans",system-ui,-apple-system,Tahoma,Verdana,sans-serif;color:#000;white-space:nowrap}#tpc{color:#b80000}
 #tdrag{position:absolute;left:0;top:0;right:52px;height:46px;cursor:grab;touch-action:none}#tdrag.g{cursor:grabbing}
 #tx{position:absolute;right:7px;top:10px;width:40px;height:34px;opacity:0}
 
@@ -504,7 +507,9 @@ fit();['resize','orientationchange'].forEach(e=>addEventListener(e,fit));if(wind
  <div id="nav"><a class="on" href="#" style="left:67px" data-ed="nav.0">Shop</a><a href="#" style="left:190px" data-ed="nav.1">About</a><a href="#" style="left:327px" data-ed="nav.2">Contact</a></div>
 </div>
 <button id="uib" aria-label="Hide builder mode">press h to hide builder mode</button><button id="edbtn" aria-label="Edit text">Aa edit text</button><button id="edcp" style="position:fixed;right:70px;bottom:42px;z-index:99;font:14px Volter,monospace;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 9px;cursor:pointer">copy all info texts</button>
-<script>(function(){var e=document.getElementById('stage');function f(){var k=Math.min(innerWidth/1728,innerHeight/953);e.style.transform='translate(-50%,-50%) scale('+k+')';e.style.setProperty('--vw',Math.max(1728,innerWidth/k)+'px');e.style.setProperty('--vh',Math.max(953,innerHeight/k)+'px');e.style.setProperty('--abk',Math.max(1,(Math.max(1728,innerWidth/k)+120)/1848,(Math.max(953,innerHeight/k)+120)/1073))}setTimeout(function(){e.classList.remove('pre')},25000);f();addEventListener('resize',f)})()</script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>(function(){var e=document.getElementById('stage');/* sizes come from the layout viewport, which a pinch does not change (innerWidth/innerHeight do on phones) */
+window.LW=function(){return document.documentElement.clientWidth||innerWidth};window.LH=function(){return document.documentElement.clientHeight||innerHeight};
+function f(){var W=LW(),H=LH(),k=Math.min(W/1728,H/953);e.style.transform='translate(-50%,-50%) scale('+k+')';e.style.setProperty('--vw',Math.max(1728,W/k)+'px');e.style.setProperty('--vh',Math.max(953,H/k)+'px');e.style.setProperty('--abk',Math.max(1,(Math.max(1728,W/k)+120)/1848,(Math.max(953,H/k)+120)/1073))}setTimeout(function(){e.classList.remove('pre')},25000);f();addEventListener('resize',f)})()</script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="data_hi.js?v=ad874b9c"></script><script src="data_bin.js?v=72855b76"></script><script src="data_bin2.js?v=322ea89e"></script><script src="data.js?v=9c580bb8"></script>
 <script>
 function INFL(src,dlen){const out=new Uint8Array(dlen);let sp=0,dp=0,bt=0,bc=0;
@@ -521,7 +526,7 @@ codes(mk(ll.subarray(0,nl),nl),mk(ll.subarray(nl,nl+nd),nd))}}while(!last);retur
 const D=Object.assign({},DATA,{binz:DBIN,binn:DBINN});
 /* model 3 = Sascha's body with Daria's face: shares his meshes, wardrobe, hair, shoes and pose */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],st=$('#stage');var TAPONE=matchMedia('(pointer:coarse)').matches;
-function fit(){const s=Math.min(innerWidth/1728,innerHeight/953);st.style.transform='translate(-50%,-50%) scale('+s+')'}
+function fit(){const s=Math.min(LW()/1728,LH()/953);st.style.transform='translate(-50%,-50%) scale('+s+')'}
 addEventListener('resize',fit);fit();
 /* chat bubble */
 const lines=["rando1193: hey","kiki_x: omg what r u wearing?","mxxn: slayyyy","rando1193: HOOOOOOOT","kiki_x: where is dis from"];let li=0;
@@ -923,6 +928,15 @@ function NFX(t){const on=NSTG.classList.contains('night')&&!NSTG.classList.conta
  try{SHE=on?.55:.25;shEm()}catch(e){}if(on){HL.intensity=.8;k1.intensity=.3;k2.intensity=.15;nk1.intensity=nk2.intensity=1.4;nkf.intensity=1.1}
  else{HL.intensity=1.05;k1.intensity=.4;k2.intensity=.25;nk1.intensity=nk2.intensity=nkf.intensity=0}}
 const cam=new THREE.PerspectiveCamera(28.9,1698/953,.1,50);cam.position.set(0,.945,5.26);cam.lookAt(0,.945,0);
+/* the 3D canvas covers the whole window, not only the 1698x953 design frame, so taller or wider windows never cut the legs (or arms) at the frame edge.
+   The projection is widened to match, so inside the design frame everything stays exactly where it was. */
+function cvFit(){const k=Math.min(LW()/1728,LH()/953),vw=Math.max(1728,LW()/k),vh=Math.max(953,LH()/k),x0=(1728-vw)/2,y0=(953-vh)/2,c=$('#cv');
+ c.style.left=x0+'px';c.style.top=y0+'px';c.style.width=vw+'px';c.style.height=vh+'px';
+ const q=Math.min(2,Math.sqrt(3396*1906*1.5/(vw*vh)),TAPONE?Math.max(1,k*(devicePixelRatio||1)*1.5):2); /* phones: sharp enough for a pinch-zoom, not desktop-sized */
+ const cw=Math.round(vw*q),ch=Math.round(vh*q);if(R.domElement.width!==cw||R.domElement.height!==ch)R.setSize(cw,ch,false); /* only re-allocate when the size really changes (phones fire resize during a pinch) */
+ const n=.1,T=n*Math.tan(28.9*Math.PI/360),W=T*1698/953,u=2*T/953;
+ cam.projectionMatrix.makePerspective(-W+x0*u,-W+(x0+vw)*u,T-y0*u,T-(y0+vh)*u,n,50);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}
+cvFit();addEventListener('resize',cvFit);
 const rig=new THREE.Group();S.add(rig);const bodyG=new THREE.Group(),shirt=new THREE.Group(),outG=new THREE.Group(),shoeG=new THREE.Group();rig.add(bodyG,shirt,outG,shoeG);
 function geo(o){const bin=o.B||BIN;const g=new THREE.BufferGeometry();
  if(o.pq){const q=new Int16Array(bin,o.p,o.nv*3),a=new Float32Array(o.nv*3);for(let i=0;i<a.length;i++)a[i]=q[i]*o.ps+o.po[i%3];if(o.mx)for(let i=0;i<a.length;i+=3)a[i]=-a[i];g.setAttribute('position',new THREE.BufferAttribute(a,3))}
@@ -1098,15 +1112,20 @@ $$('.tile').forEach((b,i)=>b.onclick=()=>{pick(i);say()});
 panelShape(0);D.chars[0].title='Kim';D.chars[1].title='Sascha';$$('.cb').forEach(b=>{const i=+b.dataset.i;b.title=D.chars[i].title;b.setAttribute('aria-label','Character: '+D.chars[i].title);b.onclick=()=>loadChar(i)});
 const START={"char": "rapper", "tee": 0};setTimeout(()=>{requestAnimationFrame(()=>{st.classList.remove('pre');st.classList.add('rv');setTimeout(()=>st.classList.remove('rv'),1200)})},450);loadChar(Math.max(0,D.chars.findIndex(c=>c.key===START.char)));pick(START.tee>=0&&START.tee<P.length?START.tee:0);if(START.col&&/^#[0-9a-f]{6}$/i.test(START.col)&&P[cur].pal.length>1){col=START.col;paint();buildDots()};document.fonts&&document.fonts.ready.then(paint);
 /* controls */
-const FRONT=0;let ang=FRONT,tgt=FRONT,zoom=1,drag=false,lx=0;const cvs=$('#dg');
+const ZMAX=0.5; /* max zoom: share of the body height in view (was 0.651; smaller = closer) */ const FRONT=0;let ang=FRONT,tgt=FRONT,zoom=1,drag=false,lx=0;const cvs=$('#dg');
 const PT=new Map();let pd0=0,pz0=0,sx0=0,tg0=0,rot=false,pinched=false;const pdist=()=>{const a=[...PT.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1};
 cvs.onpointerdown=e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size>=2){drag=false;pinched=true;tgt=tg0;rot=false;pd0=pdist();pz0=zoom}else{drag=true;pinched=false;rot=false;lx=sx0=e.clientX;tg0=tgt}cvs.setPointerCapture(e.pointerId);cvs.style.cursor='grabbing'};
 cvs.onpointermove=e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size===2){if(!INFO){zoom=Math.min(1,Math.max(0,pz0+(pdist()/pd0-1)*1.3));$('#zoom').value=zoom}return}if(drag&&!pinched){if(!rot){if(Math.abs(e.clientX-sx0)<8)return;rot=true;lx=e.clientX;return}tgt+=(e.clientX-lx)*.012;lx=e.clientX}};
 cvs.addEventListener('pointercancel',e=>{PT.delete(e.pointerId);drag=false});
 let mv=0;
 cvs.addEventListener('pointerdown',e=>{mv=0});cvs.addEventListener('pointermove',e=>{mv+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0)});
-cvs.onpointerup=e=>{const was=PT.size;PT.delete(e.pointerId);if(PT.size===1){const r=[...PT.values()][0];lx=r[0];drag=false;mv=99;return}drag=false;pinched=false;rot=false;if(was>1){mv=99}cvs.style.cursor='grab';if(mv<6)for(const k of ['#aL','#aR']){const r=$(k).getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)$(k).click()}};
-zoom=0;let zs=0,top0=1.75;
+cvs.onpointerup=e=>{const was=PT.size;PT.delete(e.pointerId);if(PT.size===1){const r=[...PT.values()][0];lx=r[0];drag=false;mv=99;return}drag=false;pinched=false;rot=false;if(was>1){mv=99}cvs.style.cursor='grab';if(mv<6)for(const k of ['#aL','#aR']){const r=$(k).getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)$(k).click()}if(mv<6&&onShirt(e))infoOn()};
+/* click (or tap) on the t-shirt opens its info page; the cursor turns into a hand over the shirt */
+const RC=new THREE.Raycaster(),RV=new THREE.Vector2();
+function onShirt(e){if(INFO||!shirt.children.length||st.classList.contains('ord'))return false;const r=$('#cv').getBoundingClientRect();RV.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);RC.setFromCamera(RV,cam);return RC.intersectObjects(shirt.children,true).length>0}
+let hvT=0;cvs.addEventListener('pointermove',e=>{if(PT.size||e.pointerType!=='mouse')return;const n=performance.now();if(n-hvT<50)return;hvT=n;cvs.style.cursor=onShirt(e)?'pointer':'grab'});
+/* small screens (phones) start with the character zoomed in */
+zoom=Math.min(LW(),LH())<=500?0.6:0;$('#zoom').value=zoom;let zs=0,top0=1.75,vb=ZMAX;
 var INF=[['very good friends tee','classic tee','100% cotton','true to size'],['wanna play backgammon?','classic tee','100% cotton','true to size'],['asthmatic tank top','crop top','100% cotton','true to size'],['fortune cookie','long sleeve','100% cotton','true to size'],['racing lee','long sleeve','100% cotton','oversized'],['wanna play backgammon?','classic tee','100% cotton','true to size'],['dame collageno','baby tee','100% cotton','true to size'],['lets panic','classic tee','100% cotton','true to size'],['panic attack','baseball baby tee','100% cotton','true to size'],['wavy tee','classic tee','100% cotton','true to size'],['paris llorando','classic tee','100% cotton','true to size'],['attention deficit','muscle tank','100% cotton','true to size'],['jtm','classic tee','100% cotton','true to size']];
 var TTL={"12": [[550, 500], "img/cd355df531.webp"], "1": [[1000, 411], "img/bfda1720f8.webp"], "5": [[1000, 411], "img/bfda1720f8.webp"], "2": [[1000, 462], "img/40ceeed51d.webp"], "4": [[871, 500], "img/6a66b22650.webp"], "6": [[1000, 466], "img/ea7faf60e6.webp"], "7": [[1000, 440], "img/66a2e2d271.webp"], "10": [[1000, 458], "img/8fd7170a9b.webp"], "11": [[941, 500], "img/d56d6d30a8.webp"], "0": [[1000, 425], "img/04563f01d9.webp"], "3": [[1000, 342], "img/98072c0ff0.webp"]};var INFT={};Object.keys(TTL).forEach(k=>INFT[k]='#ititlex');var INFIMG={2:1};      /* tees that have the designed title + description art; the others fall back to plain text until their art exists */
 /* pre-decode info art so the first open doesn't hitch */
@@ -1116,6 +1135,36 @@ function infoOn(){if(INFO)return;INFO=true;zoomSave=zoom;zoom=1.5;$('#zoom').val
  st.classList.remove('info');void st.offsetWidth;st.classList.add('info');infoT0=performance.now();infoF=1.05;zs=1;edAfterInfo();infoVis()}
 INFOOFF=function(){if(!INFO)return;INFO=false;st.classList.remove('info');zoom=0;zs=Math.min(zs,1);$('#zoom').value=0;edPanel()};
 INFOOFF=(f=>function(){st.classList.remove('ord');return f.apply(this,arguments)})(INFOOFF);
+/* ---------- page names: every page, window and tee has its own address ----------
+   /about /contact /bag /my-computer /read-me /shipping /instant-msg /fortune-cookie …
+   the address follows what's on screen; opening an address shows it; back/forward work; ?utm_… tags on the landing link are kept */
+const SLUG={0:'very-good-friends',6:'dame-collageno',5:'backgammon-outlines',3:'fortune-cookie',4:'racing',12:'jtm',10:'llorando-en-la-limo',11:'attention-deficit',2:'asthmatic',7:'panic-attack',1:'backgammon-full'};
+const PAGE={about:1,contact:2},WINP={'my-computer':1,'read-me':1,shipping:1,'instant-msg':1,bag:1},TEE_TITLE=i=>(INF[i]&&INF[i][0]||SLUG[i]||'').toLowerCase();
+let rtLock=false,rtPath=null;
+function rtNow(){const op=w=>w&&w.classList.contains('open');
+ if(op(MCW)){if($('#mctxt').classList.contains('on'))return MCW.dataset.t==='shipping'?'/shipping':'/read-me';return '/my-computer'}
+ if(op(TM_))return '/instant-msg';if(op(BAGW))return '/bag';
+ if(INFO&&SLUG[cur]!=null)return '/'+SLUG[cur];if(CT)return '/contact';if(st.classList.contains('ab'))return '/about';return '/'}
+function rtTitle(p){const s=p.slice(1),i=Object.keys(SLUG).find(k=>SLUG[k]===s),n=i!=null?TEE_TITLE(+i):s.replace(/-/g,' ');document.title=n?n+' · very good friends':'very good friends'}
+function rtSync(){if(rtLock)return;const p=rtNow();if(p===rtPath)return;rtPath=p;try{history.pushState(null,'',p)}catch(e){}rtTitle(p)}
+function rtApply(path){const s=decodeURIComponent(String(path||'/')).replace(/^\/+|\/+$/g,'').toLowerCase();rtLock=true;let p='/';
+ try{closeWins();
+  if(PAGE[s]!=null){show(PAGE[s]);p='/'+s}
+  else if(WINP[s]){if(CT||st.classList.contains('ab'))show(0);
+   if(s==='bag'){wPlace(BAGW);$('#bco').classList.remove('open','done');BAGW.classList.add('open');bagRender()}
+   else if(s==='instant-msg'){wPlace(TM_);termOpen()}
+   else{wPlace(MCW);MCW.classList.add('open');if(s!=='my-computer')mcRun(s==='shipping'?'ab':'rm')}
+   p='/'+s}
+  else{const i=Object.keys(SLUG).find(k=>SLUG[k]===s);if(i!=null){if(CT||st.classList.contains('ab'))show(0);if(cur!==+i)pick(+i);infoOn();p='/'+s}
+  else{show(0)}}}finally{rtLock=false}
+ rtPath=p;rtTitle(p);return p}
+{const rtW=f=>function(){const r=f.apply(this,arguments);rtSync();return r};show=rtW(show);infoOn=rtW(infoOn);INFOOFF=rtW(INFOOFF);pick=rtW(pick)}
+/* windows (bag, my computer, read me, shipping, instant msg) open and close in many places: watch them instead */
+{let q=0;const mo=new MutationObserver(()=>{if(!q){q=1;queueMicrotask(()=>{q=0;rtSync()})}});[MCW,BAGW,TM_,$('#mctxt')].forEach(w=>w&&mo.observe(w,{attributes:true,attributeFilter:['class']}))}
+addEventListener('popstate',()=>rtApply(window.VGF_PATH||location.pathname));
+/* landing: open what the address names, then tidy the address (unknown names go to the shop; utm tags stay) */
+setTimeout(()=>{const p=rtApply(window.VGF_PATH||location.pathname);try{history.replaceState(null,'',p+location.search+location.hash)}catch(e){}},700);
+
 /* ---- order page: colour (the shop dots), size, quantity -> add to bag ---- */
 const CHIPS=CHIPSD,CKALL=['xs','s','m','l','xl','2xl'],NOXXL={12:1},CKF=()=>CKALL.filter(k=>!(k==='2xl'&&NOXXL[cur])&&!(k==='xs'&&noXS(cur)));let OI={from:null,size:null,design:null,qty:1,bagT:null};
 function ctr(a,get){const L=a.map(get);return (Math.min(...L.map(v=>v[0]))+Math.max(...L.map(v=>v[0]+v[1])))/2}
@@ -1210,7 +1259,7 @@ function frame(t){requestAnimationFrame(frame);if(CT)return;poseStep();ang+=(tgt
   outG.children.forEach(m=>{if(m.userData.sp!==undefined){let w=0;for(let i=0;i<6;i++)if(al>=SA[i]&&al<=SA[i+1]){const q=(al-SA[i])/(SA[i+1]-SA[i]);if(eq(m.userData.sp,SA[i]))w+=1-q;if(eq(m.userData.sp,SA[i+1]))w+=q}
    m.material.opacity=Math.min(1,w);m.visible=w>.01}})}
  const bb=new THREE.Box3().setFromObject(bodyG);if(isFinite(bb.max.y)&&bb.max.y>0.5)top0=bb.max.y;
- const gi=Math.min(1,Math.max(0,(zs-1)/0.5)),FV=28.9*Math.PI/180,vis=0.56*top0/0.86*(1-0.20*gi*gi*(3-2*gi)),cy=top0-0.41*vis,cd=vis/(2*Math.tan(FV/2));   /* big: head near top, belt line at the page edge */
+ const gi=Math.min(1,Math.max(0,(zs-1)/0.5)),FV=28.9*Math.PI/180;vb+=((INFO?0.56/0.86*(1-0.20*gi*gi*(3-2*gi)):ZMAX)-vb)*.12;const vis=top0*vb,cy=top0-0.41*vis,cd=vis/(2*Math.tan(FV/2));   /* big: head near top, belt line at the page edge */
  const st=[[5.26,.945],[cd,cy]],f=Math.min(1,Math.max(0,zs)),a=st[0],b=st[1];
  const e=f*f*(3-2*f),dd=a[0]*Math.pow(b[0]/a[0],e),yy=a[1]+(b[1]-a[1])*e;if(INFO){const p=Math.min(1,Math.max(0,(performance.now()-infoT0-1500)/1000)),q=1-Math.pow(1-p,3);infoF=1.05+(.174-1.05)*q}else infoF+=(0-infoF)*.07;const dx=infoF*vis*1698/953;cam.position.set(dx,yy,dd);cam.lookAt(dx,yy,0);
  R.render(S,cam)}
