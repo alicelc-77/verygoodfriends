@@ -1,12 +1,13 @@
 {
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/index.html", "destination": "/desktop.html" },
     {
       "source": "/((?!api/)[^.]*)",
       "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(iphone|ipod|android.+mobile|windows phone|blackberry|bb10|opera mini|iemobile).*" }],
       "destination": "/m.html"
     },
-    { "source": "/((?!api/)[^.]*)", "destination": "/index.html" }
+    { "source": "/((?!api/)[^.]*)", "destination": "/desktop.html" }
   ],
   "headers": [
     { "source": "/(data.js|data_hi.js|data_bin.js|data_bin2.js)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
