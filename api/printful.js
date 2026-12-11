@@ -1,7 +1,14 @@
 // VGF studio <-> Printful mockup generator (the token stays on the server: PRINTFUL_TOKEN, optional PRINTFUL_STORE_ID)
 // Everything needs the studio login, except ?f= (the print file Printful downloads, protected by a signature).
 //
-// GET  /api/printful?catalog=1              -> the studio's products [{id,title,model,brand,image}]
+// GET  /api/printful?catalog=1              -> the 3 first products [{id,title,model,brand,image}] (kept for older studio versions)
+// GET  /api/printful?products=1             -> the whole Printful catalogue, short form (cached 1 day)
+// GET  /api/printful?favs=1                 -> her starred products (default: Gildan 5000, Gildan 5000B, Bella Canvas 1012)
+// POST /api/printful {action:'favs',ids}    -> saves the starred products
+// GET  /api/printful?lib=1                  -> saved mockups (setups + photos), short form [{id,kind,name,product,thumb,updated}]
+// GET  /api/printful?libitem=ID             -> one saved mockup, full
+// POST /api/printful {action:'libsave',item}-> saves a mockup setup or photo (max ~950 KB), returns {id}
+// POST /api/printful {action:'libdel',id}   -> deletes it
 // GET  /api/printful?product=ID             -> Printful /products/ID (product + variants)
 // GET  /api/printful?printfiles=ID          -> Printful /mockup-generator/printfiles/ID (placements, styles, print areas)
 // GET  /api/printful?templates=ID           -> Printful /mockup-generator/templates/ID
@@ -42,6 +49,16 @@ async function cached(key, secs, fn) {
   try { await redis(['SET', key, JSON.stringify(v), 'EX', secs]); } catch (e) {}
   return v;
 }
+const short = (x) => ({ id: x.id, title: x.title, brand: x.brand, model: x.model, type: x.type, type_name: x.type_name, image: x.image, variants: x.variant_count, discontinued: !!x.is_discontinued });
+async function allProducts() { return cached('vgf:pf:all', 86400, async () => ((await pf('/products')).result || []).map(short)); }
+// her starting shortlist, found by name (ids are looked up in the catalogue)
+const DEF_TESTS = [
+  (t) => /gildan/i.test(t) && /\b5000\b/.test(t) && !/5000b/i.test(t),
+  (t) => /gildan/i.test(t) && /5000b/i.test(t),
+  (t) => /bella/i.test(t) && /\b1012\b/.test(t),
+  (t) => /gildan/i.test(t) && /\b2400\b/.test(t),
+  (t) => /as colou?r/i.test(t) && /\b5081\b/.test(t),
+];
 const num = (v) => /^\d{1,7}$/.test(String(v || '')) ? String(v) : null;
 
 module.exports = async (req, res) => {
@@ -77,6 +94,26 @@ module.exports = async (req, res) => {
         });
         return res.status(200).json(list);
       }
+      if (q.products) return res.status(200).json(await allProducts());
+      if (q.favs) {
+        const all = await allProducts();
+        let ids = null; try { const f = await redis(['GET', 'vgf:pf:favs']); if (f) ids = JSON.parse(f); } catch (e) {}
+        if (!ids) ids = DEF_TESTS.map((t) => (all.find((p) => !p.discontinued && t([p.title, p.brand, p.model].join(' '))) || {}).id).filter(Boolean);
+        return res.status(200).json(ids.map((id) => all.find((p) => p.id === id)).filter(Boolean));
+      }
+      if (q.lib) {
+        const all = (await redis(['HGETALL', 'vgf:pf:lib'])) || [];
+        const out = [];
+        for (let i = 0; i < all.length; i += 2) { try { out.push(JSON.parse(all[i + 1])); } catch (e) {} }
+        out.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+        return res.status(200).json(out);
+      }
+      if (q.libitem) {
+        const id = String(q.libitem).replace(/[^a-f0-9]/g, '');
+        const d = id && (await redis(['GET', 'vgf:pf:li:' + id]));
+        if (!d) return res.status(404).json({ error: 'not found' });
+        return res.status(200).json(JSON.parse(d));
+      }
       if (q.product) { const id = num(q.product); if (!id) return res.status(400).json({ error: 'bad id' }); return res.status(200).json(await cached('vgf:pf:p:' + id, 86400, async () => (await pf('/products/' + id)).result)); }
       if (q.printfiles) { const id = num(q.printfiles); if (!id) return res.status(400).json({ error: 'bad id' }); return res.status(200).json(await cached('vgf:pf:pf:' + id, 86400, async () => (await pf('/mockup-generator/printfiles/' + id)).result)); }
       if (q.templates) { const id = num(q.templates); if (!id) return res.status(400).json({ error: 'bad id' }); return res.status(200).json(await cached('vgf:pf:t:' + id, 86400, async () => (await pf('/mockup-generator/templates/' + id)).result)); }
@@ -101,6 +138,30 @@ module.exports = async (req, res) => {
       const id = crypto.randomBytes(8).toString('hex');
       await redis(['SET', 'vgf:pf:f:' + id, d, 'EX', 7200]);
       return res.status(200).json({ url: 'https://' + host + '/api/printful?f=' + id + '&s=' + sign('pf:' + id) });
+    }
+    if (b.action === 'favs') {
+      const ids = (Array.isArray(b.ids) ? b.ids : []).map((x) => parseInt(x, 10)).filter((x) => x > 0 && x < 1e7).slice(0, 60);
+      await redis(['SET', 'vgf:pf:favs', JSON.stringify(ids)]);
+      return res.status(200).json({ ok: true, ids });
+    }
+    if (b.action === 'libsave') {
+      const it = b.item && typeof b.item === 'object' ? b.item : null;
+      if (!it || !/^(setup|photo)$/.test(it.kind)) return res.status(400).json({ error: 'nothing to save' });
+      const id = crypto.randomBytes(6).toString('hex');
+      const thumb = typeof it.thumb === 'string' && it.thumb.startsWith('data:image/') && it.thumb.length < 60000 ? it.thumb : '';
+      const meta = { id, kind: it.kind, name: String(it.name || '').slice(0, 100), product: String(it.productTitle || '').slice(0, 120), thumb, updated: Date.now() };
+      const full = JSON.stringify(Object.assign({}, it, { id, thumb }));
+      if (full.length > 950000) return res.status(413).json({ error: 'too big to save' });
+      await redis(['SET', 'vgf:pf:li:' + id, full]);
+      await redis(['HSET', 'vgf:pf:lib', id, JSON.stringify(meta)]);
+      return res.status(200).json({ ok: true, id });
+    }
+    if (b.action === 'libdel') {
+      const id = String(b.id || '').replace(/[^a-f0-9]/g, '');
+      if (!id) return res.status(400).json({ error: 'bad id' });
+      await redis(['DEL', 'vgf:pf:li:' + id]);
+      await redis(['HDEL', 'vgf:pf:lib', id]);
+      return res.status(200).json({ ok: true });
     }
     if (b.action === 'task') {
       const id = num(b.product);
