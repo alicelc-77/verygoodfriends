@@ -94,6 +94,7 @@ details.sx[open]>summary::after{content:"–"}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;width:780px;max-width:84vw;margin-bottom:8px}
 .tile{background:#0f1328;border:1px solid var(--ln);border-radius:9px;padding:6px;cursor:pointer;text-align:center;font-size:11px;color:var(--mu);overflow:hidden}
 .tile:hover{border-color:var(--ac)}
+.tile.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac);color:var(--tx)}
 .tile img{width:100%;height:96px;object-fit:contain;display:block;margin-bottom:4px;background:repeating-conic-gradient(#2a2f45 0 25%,#1d2133 0 50%) 0 0/12px 12px;border-radius:5px}
 #toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#22306a;border:1px solid var(--ac);padding:8px 14px;border-radius:9px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:90;max-width:70vw;text-align:center}
 #busy{position:absolute;left:12px;top:12px;background:rgba(20,26,50,.9);border:1px solid var(--ln);padding:6px 10px;border-radius:8px;display:none}
@@ -209,7 +210,7 @@ async function loadFactory(){
  V.R.render=function(){};try{V.R.setSize(2,2,false)}catch(e){}
  const lg=F.document.getElementById('logo');LOGO=lg&&lg.src||'';
 }
-function srcOf(s){if(!s)return '';if(s==='site:logo')return LOGO;const tm=/^title:(\w+)$/.exec(s);if(tm){const d=(F.TTL||{})[tm[1]];return d?d[1]:''}const m=/^print:([fb]):(\w+)$/.exec(s);if(m){const d=m[1]==='f'?FD.farts:FD.barts;return d&&d[m[2]]?d[m[2]].src:''}return s}
+function srcOf(s){if(!s)return '';if(s==='site:logo')return LOGO;if(s==='print:a')return FD.art&&FD.art.src||'';const tm=/^title:(\w+)$/.exec(s);if(tm){const d=(F.TTL||{})[tm[1]];return d?d[1]:''}const m=/^print:([fb]):(\w+)$/.exec(s);if(m){const d=m[1]==='f'?FD.farts:FD.barts;return d&&d[m[2]]?d[m[2]].src:''}return s}
 const IC=new Map();
 function getImg(s){const u=srcOf(s);if(!u)return null;let im=IC.get(u);if(!im){im=new Image();im.onload=()=>{dirty=true};im.src=u;IC.set(u,im)}return im.complete&&im.naturalWidth?im:null}
 function preload(){const L=[];if(doc.bg.type==='image'&&doc.bg.src)L.push(doc.bg.src);doc.els.forEach(e=>{if(e.type==='img'&&e.src)L.push(e.src)});
@@ -544,7 +545,7 @@ function normalize(d){const z=bareDoc();d=Object.assign(z,d||{});d.bg=Object.ass
  d.els=(d.els||[]).filter(e=>e&&TYPES[e.type]).map(e=>{if(e.type==='char'){e.m=clamp(+e.m||0,0,nC-1);e.tee=clamp(+e.tee||0,0,nT-1)}const b=TYPES[e.type]();if(e.type==='char')b.o=siteOutfit(e.m,e.tee);const r=Object.assign(b,e);if(r.type==='char')r.o=Object.assign(siteOutfit(r.m,r.tee),e.o||{});if(!r.id)r.id=uid();return r});return d}
 const selEl=()=>doc.els.find(e=>e.id===sel)||null;
 function dims(){const f=FMTS.find(x=>x[0]===doc.fmt)||FMTS[0];if(f[0]==='custom')return [clamp(Math.round(doc.cw||1080),64,4096),clamp(Math.round(doc.ch||1080),64,4096)];return [f[2],f[3]]}
-function label(e){if(e.type==='dots'){const L=e.link&&doc.els.find(x=>x.id===e.link);return 'colours · '+TN(L?L.tee:e.tee)}if(e.type==='light')return 'light · '+(e.name||'spot');if(e.type==='device')return (DEV[e.kind]||DEV.phone).n.replace(/ \(.*\)/,'')+(e.vid?' · video':e.src?' · screen':'');if(e.type==='char')return (CH()[e.m].title||'model')+' · '+TN(e.tee);if(e.type==='text')return '“'+textOf(e).replace(/\n/g,' ').slice(0,30)+'”';if(e.type==='img')return e.src==='site:logo'?'logo':/^title:/.test(e.src)?'title · '+TN(+e.src.slice(6)):/^print:/.test(e.src)?'print':'image';return e.kind}
+function label(e){if(e.type==='dots'){const L=e.link&&doc.els.find(x=>x.id===e.link);return 'colours · '+TN(L?L.tee:e.tee)}if(e.type==='light')return 'light · '+(e.name||'spot');if(e.type==='device')return (DEV[e.kind]||DEV.phone).n.replace(/ \(.*\)/,'')+(e.vid?' · video':e.src?' · screen':'');if(e.type==='char')return (CH()[e.m].title||'model')+' · '+TN(e.tee);if(e.type==='text')return '“'+textOf(e).replace(/\n/g,' ').slice(0,30)+'”';if(e.type==='img')return e.name?e.name:e.src==='site:logo'?'logo':/^title:/.test(e.src)?'title · '+TN(+e.src.slice(6)):/^print:/.test(e.src)?'print':'image';return e.kind}
 const ICON={dots:'◎',light:'✺',char:'☺',text:'T',img:'▣',shape:'◆',device:'▯'};
 
 /* ---------- history + autosave ---------- */
@@ -861,12 +862,12 @@ function canvasPanel(R){const b=doc.bg,cm=doc.cam,upd=()=>{dirty=true;later()},r
 
 /* ---------- image picker ---------- */
 function pickAsset(cb,bgOnly){const c=modal(bgOnly?'Pick a background':'Pick an image');
- const sec=(t,list)=>{if(!list.length)return;c.appendChild(h('div',{class:'sec'},t));const g=h('div',{class:'grid'});list.forEach(s=>{const u=srcOf(s);if(!u)return;g.appendChild(h('div',{class:'tile',onclick:()=>{closeModal();cb(s)}},h('img',{src:u,loading:'lazy'}),(s.startsWith('title:')?TN(+s.slice(6)):s.startsWith('print:')?TN(+s.split(':')[2]):s.replace(/^img\//,'')).slice(0,24)))});c.appendChild(g)};
+ const sec=(t,list)=>{if(!list.length)return;c.appendChild(h('div',{class:'sec'},t));const g=h('div',{class:'grid'});list.forEach(s=>{const u=srcOf(s);if(!u)return;g.appendChild(h('div',{class:'tile',onclick:()=>{closeModal();cb(s)}},h('img',{src:u,loading:'lazy'}),(s.startsWith('title:')?TN(+s.slice(6)):s==='print:a'?TN(TEES().findIndex(p=>p.art)):s.startsWith('print:')?TN(+s.split(':')[2]):s.replace(/^img\//,'')).slice(0,24)))});c.appendChild(g)};
  const up=h('input',{type:'file',accept:'image/*',style:'display:none'});up.onchange=()=>{const f=up.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);closeModal();cb(cv.toDataURL('image/webp',.86))};im.src=fr.result};fr.readAsDataURL(f)};
  c.appendChild(h('div',{class:'btns'},btn('⬆ Upload your own image',()=>up.click(),'b pri'),up,h('span',{class:'note'},'uploads are resized to 1400 px and saved inside the design')));
  if(!bgOnly){sec('Brand',LOGO?['site:logo']:[]);sec('Tee titles (info page)',Object.keys(F.TTL||{}).map(k=>'title:'+k))}
  sec('Site images',IMGS.slice());
- if(!bgOnly){sec('Front prints',Object.keys(FD.farts||{}).map(k=>'print:f:'+k));sec('Back prints',Object.keys(FD.barts||{}).map(k=>'print:b:'+k))}}
+ if(!bgOnly){sec('Front prints',(FD.art?['print:a']:[]).concat(Object.keys(FD.farts||{}).map(k=>'print:f:'+k)));sec('Back prints',Object.keys(FD.barts||{}).map(k=>'print:b:'+k))}}
 
 /* ---------- designs ---------- */
 async function openDesigns(){const c=modal('Designs');c.appendChild(h('div',{class:'note'},mode2==='server'?'Saved on your site: open them from any computer you are logged in on.':'Preview mode: designs are saved in this browser only.'));const g=h('div',{class:'grid'},'loading…');c.appendChild(g);
@@ -875,6 +876,69 @@ async function openDesigns(){const c=modal('Designs');c.appendChild(h('div',{cla
  list.forEach(m=>{const t=h('div',{class:'tile',onclick:()=>openId(m.id)},h('img',{src:m.thumb||'/favicon-48.png'}),h('div',{style:'color:var(--tx)'},m.name||'untitled'),h('div',null,((FMTS.find(f=>f[0]===m.fmt)||[])[1]||m.fmt||'')+' · '+new Date(m.updated).toLocaleDateString()),
   h('div',{class:'btns',style:'justify-content:center;margin:4px 0 0'},btn('Delete',async ev=>{ev.stopPropagation();if(!confirm('Delete "'+(m.name||'untitled')+'"? This cannot be undone.'))return;try{await store.del(m.id);t.remove();if(docId===m.id){docId=null;setSaved(false)}}catch(e){toast('could not delete: '+e.message)}})));g.appendChild(t)})}
 async function openId(id){if(!saved&&doc.els.length&&!confirm('Your current design has unsaved changes. Open anyway?'))return;try{const r=await store.get(id);if(!r)throw new Error('not found');closeModal();loadDoc(r.data,r.id);toast('opened “'+(r.name||'untitled')+'”')}catch(e){toast('could not open: '+e.message)}}
+
+/* ---------- Printful mockups ---------- */
+const PF={favs:null,all:null,det:{},old:false};
+async function pfApi(q,b){const r=await fetch('/api/printful'+(q?'?'+q:''),b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),credentials:'same-origin'}:{credentials:'same-origin'});let j=null;try{j=await r.json()}catch(e){}if(!r.ok){const er=new Error(r.status===429?'Printful only makes a few mockups per minute: wait a minute and try again':((j&&j.error)||('error '+r.status)));er.status=r.status;throw er}return j}
+async function pfFavs(){if(PF.favs)return PF.favs;try{PF.favs=await pfApi('favs=1')}catch(e){if(e.status===400){PF.favs=(await pfApi('catalog=1')).filter(x=>!x.missing);PF.old=true}else throw e}return PF.favs}
+async function pfDetail(id){if(PF.det[id])return PF.det[id];const r=await Promise.all([pfApi('product='+id),pfApi('printfiles='+id)]),p=r[0],f=r[1],cols=[],seen={};
+ (p.variants||[]).forEach(v=>{if(!seen[v.color]){seen[v.color]={name:v.color,code:v.color_code||'#cccccc',code2:v.color_code2,vars:[]};cols.push(seen[v.color])}seen[v.color].vars.push(v)});
+ cols.forEach(c=>{c.vid=(c.vars.find(v=>v.size==='M')||c.vars.find(v=>v.size==='S')||c.vars.find(v=>v.size==='L')||c.vars[0]).id});return PF.det[id]={p,f,cols}}
+function pfArea(d,k){const vp=(d.f.variant_printfiles||[])[0],id=vp&&vp.placements&&vp.placements[k],p=(d.f.printfiles||[]).find(x=>x.printfile_id===id);return p?{w:p.width,h:p.height}:{w:1800,h:2400}}
+function imgReady(src){return new Promise(ok=>{getImg(src);const im=IC.get(srcOf(src));if(!im)return ok(null);if(im.complete&&im.naturalWidth)return ok(im);im.addEventListener('load',()=>ok(im),{once:true});im.addEventListener('error',()=>ok(null),{once:true})})}
+function pngUnder(im,maxW,maxH){let s=Math.min(1,maxW/im.naturalWidth,maxH/im.naturalHeight);for(let i=0;i<8;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/png');if(d.length<930000)return d;s*=.8}throw new Error('the print is too big')}
+const PLN={front:'Front',back:'Back',sleeve_left:'Left sleeve',sleeve_right:'Right sleeve'};
+function printfulModal(){if(mode2!=='server'){toast('Printful works in the live studio once you are logged in',5000);return}
+ const c=modal('Printful mockups');c.style.width='940px';const secP=h('div'),secR=h('div');c.append(secP,secR);
+ const fc=doc.els.find(e=>e.type==='char'),st={prod:null,cols:new Set(),pl:{},groups:null,res:null};
+ {const fp=fc?(FD.farts&&FD.farts[fc.tee]?'print:f:'+fc.tee:(TEES()[fc.tee]&&TEES()[fc.tee].art&&FD.art?'print:a':'')):'';if(fp)st.pl.front={src:fp,size:.72,top:.1};if(fc&&FD.barts&&FD.barts[fc.tee])st.pl.back={src:'print:b:'+fc.tee,size:.72,top:.1}}
+ function tile(p){const fav=(PF.favs||[]).some(x=>x.id===p.id),t=h('div',{class:'tile'+(st.prod===p.id?' on':''),onclick:()=>pick(p)},h('img',{src:p.image,loading:'lazy'}),h('div',{style:'color:var(--tx)'},p.title));
+  if(!PF.old)t.appendChild(h('div',{class:'btns',style:'justify-content:center;margin:4px 0 0'},btn(fav?'★ starred':'☆ star',async ev=>{ev.stopPropagation();const ids=(PF.favs||[]).map(x=>x.id),nx=fav?ids.filter(i=>i!==p.id):ids.concat([p.id]);try{await pfApi('',{action:'favs',ids:nx});PF.favs=fav?PF.favs.filter(x=>x.id!==p.id):PF.favs.concat([p]);drawP()}catch(e){toast('could not save: '+e.message)}})));return t}
+ async function drawP(){secP.textContent='';secP.appendChild(h('div',{class:'sec'},'1 · Product (your starred ones)'));let favs=[];try{favs=await pfFavs()}catch(e){secP.appendChild(h('div',{class:'note'},'Could not reach Printful: '+e.message));return}
+  const g=h('div',{class:'grid'});favs.forEach(p=>g.appendChild(tile(p)));secP.appendChild(g);
+  if(PF.old){secP.appendChild(h('div',{class:'note'},'Upload the newest printful.js to search the whole Printful catalogue and star more products.'));return}
+  const sb=h('input',{type:'text',placeholder:'Search all Printful products: long sleeve, hoodie, tote, Gildan 2400…',style:'width:100%;margin:8px 0'}),rg=h('div',{class:'grid'});secP.append(sb,rg);let tm;
+  sb.oninput=()=>{clearTimeout(tm);tm=setTimeout(async()=>{const q=sb.value.trim().toLowerCase();rg.textContent='';if(q.length<2)return;try{if(!PF.all){rg.textContent='loading the catalogue…';PF.all=await pfApi('products=1');rg.textContent=''}}catch(e){rg.textContent='could not load: '+e.message;return}
+   const words=q.split(/\s+/);PF.all.filter(p=>!p.discontinued&&words.every(w=>(p.title+' '+p.brand+' '+p.model+' '+p.type_name).toLowerCase().includes(w))).slice(0,40).forEach(p=>rg.appendChild(tile(p)));if(!rg.children.length)rg.textContent='nothing found'},250)}}
+ async function pick(p){st.prod=p.id;st.cols=new Set();st.groups=null;st.res=null;drawP();secR.textContent='loading '+p.title+'…';try{await pfDetail(p.id)}catch(e){secR.textContent='could not load: '+e.message;return}drawR();setTimeout(()=>secR.scrollIntoView({behavior:'smooth'}),50)}
+ function drawR(){const d=PF.det[st.prod];if(!d)return;secR.textContent='';
+  secR.appendChild(h('div',{class:'sec'},'2 · Colours (up to 6)'));const sw=h('div',{class:'dots',style:'gap:7px'}),nm=h('div',{class:'note'});
+  d.cols.forEach(cl=>sw.appendChild(h('div',{class:'dot'+(st.cols.has(cl.name)?' on':''),title:cl.name,style:'width:26px;height:26px;background:'+(cl.code2?'linear-gradient(135deg,'+cl.code+' 50%,'+cl.code2+' 50%)':cl.code),onclick:()=>{if(st.cols.has(cl.name))st.cols.delete(cl.name);else if(st.cols.size<6)st.cols.add(cl.name);else toast('6 colours max per batch');drawR()}})));
+  nm.textContent=st.cols.size?[...st.cols].join(', '):'click colours to choose them';secR.append(sw,nm);
+  secR.appendChild(h('div',{class:'sec'},'3 · Your prints'));
+  Object.keys(d.f.available_placements||{}).filter(k=>PLN[k]).forEach(k=>{const P2=st.pl[k],a=pfArea(d,k),ln=h('div',{style:'display:flex;gap:12px;align-items:center;margin:6px 0;flex-wrap:wrap'});
+   const cv=document.createElement('canvas'),ch=Math.min(150,Math.round(110*a.h/a.w)),cw=Math.round(ch*a.w/a.h);cv.width=cw*2;cv.height=ch*2;cv.style.cssText='width:'+cw+'px;height:'+ch+'px;background:#0f1328;border:1px dashed var(--ln);border-radius:6px';
+   const drawCv=async()=>{const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);if(!P2||!P2.src)return;const im=await imgReady(P2.src);if(!im)return;let w=cv.width*P2.size,hh=w*im.naturalHeight/im.naturalWidth;if(hh>cv.height*.98){hh=cv.height*.98;w=hh*im.naturalWidth/im.naturalHeight}x.drawImage(im,(cv.width-w)/2,Math.min(cv.height-hh,cv.height*P2.top),w,hh)};drawCv();
+   const ctl=h('div',{style:'flex:1;min-width:260px'},h('div',{style:'font-weight:600;margin-bottom:4px'},PLN[k]+(P2&&P2.src?'':' · empty')));
+   ctl.appendChild(h('div',{class:'btns'},btn(P2&&P2.src?'Change print':'Add a print',()=>{const keep=c.parentNode;pickAsset(s=>{document.body.appendChild(keep);st.pl[k]=Object.assign({size:k.indexOf('sleeve')===0?.8:.72,top:.1},st.pl[k]||{},{src:s});drawR()});const m2=$('#mdl');if(m2)m2.querySelector('.card').style.zIndex=1;}),P2&&P2.src?btn('Remove',()=>{delete st.pl[k];drawR()}):null));
+   if(P2&&P2.src){ctl.appendChild(row('Width',rng(Math.round(P2.size*100),10,100,1,v=>{P2.size=v/100;drawCv()})));ctl.appendChild(row('From top',rng(Math.round(P2.top*100),0,70,1,v=>{P2.top=v/100;drawCv()})))}
+   ln.append(cv,ctl);secR.appendChild(ln)});
+  const groups=(d.f.option_groups||[]).filter(g=>!/label|product details|template/i.test(g));if(!st.groups)st.groups=new Set(groups);
+  secR.appendChild(h('div',{class:'sec'},'4 · Styles'));const gs=h('div',{class:'dots',style:'gap:5px'});groups.forEach(g=>gs.appendChild(h('button',{class:'b'+(st.groups.has(g)?' on':''),style:'padding:4px 8px;font-size:11px',onclick:()=>{st.groups.has(g)?st.groups.delete(g):st.groups.add(g);drawR()}},g)));
+  secR.append(gs,h('div',{class:'btns'},btn('All',()=>{st.groups=new Set(groups);drawR()}),btn('None',()=>{st.groups=new Set();drawR()})));
+  const out=h('div',{class:'note',style:'margin-top:8px'}),go=btn('✨ Make the mockups',()=>gen(out,go),'b pri');secR.append(h('div',{class:'btns',style:'margin-top:12px'},go),out);if(st.res)showRes(out)}
+ async function gen(out,go){const d=PF.det[st.prod],pls=Object.keys(st.pl).filter(k=>st.pl[k]&&st.pl[k].src&&(d.f.available_placements||{})[k]);
+  if(!pls.length){toast('add at least one print');return}if(!st.cols.size){toast('choose at least one colour');return}if(!st.groups.size){toast('choose at least one style');return}
+  go.disabled=true;try{out.textContent='sending your prints…';const files=[];
+   for(const k of pls){const a=pfArea(d,k),im=await imgReady(st.pl[k].src);if(!im)throw new Error('could not load the print for '+PLN[k]);const up=await pfApi('',{action:'upload',data:pngUnder(im,a.w,a.h)});
+    let w=a.w*st.pl[k].size,hh=w*im.naturalHeight/im.naturalWidth;if(hh>a.h*.98){hh=a.h*.98;w=hh*im.naturalWidth/im.naturalHeight}
+    files.push({placement:k,image_url:up.url,position:{area_width:a.w,area_height:a.h,width:Math.round(w),height:Math.round(hh),top:Math.round(Math.min(a.h-hh,a.h*st.pl[k].top)),left:Math.round((a.w-w)/2)}})}
+   const options=(d.f.options||[]).filter(o=>!/label|template|details/i.test(o)),vids=[...st.cols].map(n=>d.cols.find(x=>x.name===n).vid);
+   out.textContent='Printful is making your mockups… (usually 10 to 60 seconds)';
+   const tk=await pfApi('',{action:'task',product:st.prod,body:{variant_ids:vids,format:'jpg',option_groups:[...st.groups],options,files}});let j=tk;
+   for(let i=0;i<120&&(!j.status||j.status==='pending');i++){await sleep(2500);j=await pfApi('task='+encodeURIComponent(tk.task_key))}
+   if(j.status!=='completed')throw new Error(j.error||('Printful says: '+j.status));
+   const list=[];(j.mockups||[]).forEach(m=>{const cl=d.cols.find(x=>(m.variant_ids||[]).includes(x.vid)),add=(u,l)=>{if(u&&!list.some(x=>x.u===u))list.push({u,l:l+(cl?' · '+cl.name:''),on:false})};if((m.extra||[]).length)m.extra.forEach(x=>add(x.url,x.option_group+' · '+x.option));else add(m.mockup_url,PLN[m.placement]||m.placement)});
+   st.res=list;showRes(out)}catch(e){out.textContent='';toast(e.message,6000)}go.disabled=false}
+ function showRes(out){out.textContent='';const list=st.res||[];out.appendChild(h('div',{class:'sec'},'5 · Your mockups ('+list.length+'): pick the ones to add'));const g=h('div',{class:'grid'}),cnt=h('span');
+  const upd=()=>{cnt.textContent=list.filter(x=>x.on).length+' selected'};
+  list.forEach(x=>{const t=h('div',{class:'tile'+(x.on?' on':''),onclick:()=>{x.on=!x.on;t.classList.toggle('on',x.on);upd()}},h('img',{src:'/api/printful?img='+encodeURIComponent(x.u),loading:'lazy'}),x.l);g.appendChild(t)});
+  out.append(g,h('div',{class:'btns'},btn('Add the selected ones',()=>addMock(list.filter(x=>x.on)),'b pri'),btn('Select all',()=>{list.forEach(x=>x.on=true);showRes(out)}),cnt),h('div',{class:'note'},'Each mockup added makes the design ~100 KB bigger (a design can hold about 8 when saved on your site). Printful only keeps these images for a short while, so add the ones you like now.'));upd()}
+ async function addMock(sel){if(!sel.length){toast('click mockups to select them first');return}const pr=progressModal('Adding '+sel.length+' mockup'+(sel.length>1?'s':'')+'…');let n=0,last=null;
+  try{for(const x of sel){const b=await fetch('/api/printful?img='+encodeURIComponent(x.u),{credentials:'same-origin'}).then(r=>{if(!r.ok)throw new Error('image '+r.status);return r.blob()});const bm=await createImageBitmap(b),s=Math.min(1,1200/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*s);cv.height=Math.round(bm.height*s);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+    const e=newImg(cv.toDataURL('image/webp',.82));e.name='Printful · '+x.l;e.w=520;e.x=clamp(.5+(n%3-1)*.06,.1,.9);e.y=clamp(.5+(Math.floor(n/3)%3-1)*.06,.1,.9);doc.els.push(e);last=e;n++;pr.set(n/sel.length)}
+   pr.close();commit();dirty=true;if(last)select(last.id);toast(n+' mockup'+(n>1?'s':'')+' added ✓')}catch(e){pr.close();toast('could not add: '+e.message,5000)}}
+ drawP()}
 
 /* ---------- export ---------- */
 function fname(ext){return ((doc.name||'vgf').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'vgf')+'_'+doc.fmt+'.'+ext}
@@ -926,7 +990,7 @@ function wire(){
  $('#exp').onclick=ev=>{const [W,H]=dims();menu(ev.currentTarget,[['PNG image','this frame · '+W+'×'+H,()=>exportPng(false)],['PNG, transparent','no background',()=>exportPng(true)],['MP4 video','the full '+doc.dur+' s loop, rendered smooth',exportMp4],[rec?'Stop live recording':'Live recording','records while you turn characters',toggleRec]])};
  $('#play').onclick=togglePlay;$('#mv').onclick=()=>setMode('move');$('#tn').onclick=()=>setMode('turn');$('#rec').onclick=toggleRec;
  $('#scrub').oninput=()=>{curT=+$('#scrub').value*(doc.dur||1);playing=false;updPlay();dirty=true;syncT(true)};
- const A=$('#adds');[['+ Character',()=>{const n=doc.els.filter(e=>e.type==='char').length,c=newChar(n%CH().length,0);c.x=n?clamp(.5+(n%2?.22:-.22),.1,.9):.5;add(c)}],['+ Text',()=>add(newText())],['+ Image',()=>pickAsset(s=>add(newImg(s)))],['+ Shape',()=>add(newShape())],['+ Light',()=>menu(A.lastChild,Object.keys(LIGHTKITS).map(k=>[LIGHTKITS[k][0],'add a '+LIGHTKITS[k][0].toLowerCase(),()=>add(newLight(k))]))],['+ Device',()=>menu(A.children[4],Object.keys(DEV).map(k=>[DEV[k].n,'add a '+DEV[k].n.toLowerCase(),()=>add(newDevice(k))]))]].forEach((x,i)=>A.appendChild(h('button',{class:'b',onclick:x[1],title:'Add a '+x[0].slice(2).toLowerCase()},h('b',null,['☺','T','▣','◆','✺','▯'][i]),x[0].slice(2))));
+ const A=$('#adds');[['+ Character',()=>{const n=doc.els.filter(e=>e.type==='char').length,c=newChar(n%CH().length,0);c.x=n?clamp(.5+(n%2?.22:-.22),.1,.9):.5;add(c)}],['+ Text',()=>add(newText())],['+ Image',()=>pickAsset(s=>add(newImg(s)))],['+ Shape',()=>add(newShape())],['+ Light',()=>menu(A.children[4],Object.keys(LIGHTKITS).map(k=>[LIGHTKITS[k][0],'add a '+LIGHTKITS[k][0].toLowerCase(),()=>add(newLight(k))]))],['+ Mockup',()=>menu(A.children[5],[['👕  Printful tee mockup','real photos of your print on Printful products',()=>printfulModal()]].concat(Object.keys(DEV).map(k=>[(k==='laptop'||k==='desktop'?'💻  ':'📱  ')+DEV[k].n,'a 3D '+DEV[k].n.toLowerCase().replace(/ \(.*\)/,'')+' with your screenshot or screen recording',()=>add(newDevice(k))])))]].forEach((x,i)=>A.appendChild(h('button',{class:'b',onclick:x[1],title:'Add a '+x[0].slice(2).toLowerCase()},h('b',null,['☺','T','▣','◆','✺','▭'][i]),x[0].slice(2))));
  new ResizeObserver(()=>layout()).observe($('#stw'));
  initPointer()}
 async function start(){boot('checking…',.03);
